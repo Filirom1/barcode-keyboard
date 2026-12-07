@@ -17,10 +17,16 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Install Rust (stable + wasm32 target)
-        uses: dtolnay/rust-toolchain@stable
+      - name: Install Rust 1.95.0 (wasm32 target)
+        uses: dtolnay/rust-toolchain@1.95.0
         with:
           targets: wasm32-unknown-unknown
+
+      - name: Ensure WASM standard library for project toolchain
+        run: |
+          rustup target add wasm32-unknown-unknown --toolchain 1.95.0
+          rustup show active-toolchain
+          rustup target list --installed --toolchain 1.95.0
 
       - uses: Swatinem/rust-cache@v2
 
@@ -37,7 +43,7 @@ jobs:
           CC_wasm32_unknown_unknown: clang
           AR_wasm32_unknown_unknown: llvm-ar
         run: |
-          cargo build --target wasm32-unknown-unknown --release
+          cargo build --locked --target wasm32-unknown-unknown --release
           wasm-bindgen \
             ./target/wasm32-unknown-unknown/release/barcode_keyboard.wasm \
             --out-dir=public/wasm --weak-refs --target=web
@@ -66,26 +72,41 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Install Rust (stable)
-        uses: dtolnay/rust-toolchain@stable
+      - name: Install Rust 1.95.0 (musl target)
+        uses: dtolnay/rust-toolchain@1.95.0
+        with:
+          targets: x86_64-unknown-linux-musl
 
       - uses: Swatinem/rust-cache@v2
 
-      - name: Install system dependencies
+      - name: Install musl linker
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y \
-            libx11-dev libxcursor-dev libxrandr-dev libxi-dev \
-            libxinerama-dev libgl1-mesa-dev xdotool libxdo-dev
+          sudo apt-get install -y musl-tools binutils
 
-      - name: Build keyboard binary
-        run: cargo build --features keyboard --bin keyboard --release
+      - name: Build statically linked keyboard binary
+        env:
+          CC_x86_64_unknown_linux_musl: musl-gcc
+          AR_x86_64_unknown_linux_musl: ar
+          CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_LINKER: musl-gcc
+        run: |
+          cargo build --locked --features keyboard --bin keyboard --release --target x86_64-unknown-linux-musl
+          binary=target/x86_64-unknown-linux-musl/release/keyboard
+          file "$binary"
+          if readelf -l "$binary" | grep -q INTERP; then
+            echo "Expected a static binary without an ELF interpreter" >&2
+            exit 1
+          fi
+          if readelf -d "$binary" | grep -q NEEDED; then
+            echo "Expected a static binary without shared-library dependencies" >&2
+            exit 1
+          fi
 
       - name: Upload artifact
         uses: actions/upload-artifact@v7
         with:
           name: keyboard-linux-x86_64
-          path: target/release/keyboard
+          path: target/x86_64-unknown-linux-musl/release/keyboard
 
   # ── Windows binary ───────────────────────────────────────────────────────────
   build-windows:
@@ -94,13 +115,13 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Install Rust (stable)
-        uses: dtolnay/rust-toolchain@stable
+      - name: Install Rust 1.95.0
+        uses: dtolnay/rust-toolchain@1.95.0
 
       - uses: Swatinem/rust-cache@v2
 
       - name: Build keyboard binary
-        run: cargo build --features keyboard --bin keyboard --release
+        run: cargo build --locked --features keyboard --bin keyboard --release
 
       - name: Upload artifact
         uses: actions/upload-artifact@v7

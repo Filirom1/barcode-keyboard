@@ -143,7 +143,7 @@ When enabled, the barcode is copied to the clipboard instead of injected as keys
 
 ### Prerequisites
 
-- Rust 1.95 or newer (the workflow uses the latest stable toolchain)
+- Rust 1.95.0 (pinned in `rust-toolchain.toml` and used by CI)
 - wasm-bindgen-cli 0.2.130 (must match the pinned version):
   ```sh
   cargo install wasm-bindgen-cli --version 0.2.130 --locked
@@ -177,14 +177,24 @@ Sanity check — must print `0`:
 grep -c 'from "env"' public/wasm/barcode_keyboard.js
 ```
 
-### Desktop app — Linux
+### Desktop app — Linux / NixOS (static musl binary)
+
+The release Linux binary is built for `x86_64-unknown-linux-musl` and statically links its C runtime, so it does not depend on glibc or the host ELF loader. On NixOS, build it with the musl cross-compiler:
 
 ```sh
-# Debian/Ubuntu
-sudo apt-get install -y libx11-dev libxcursor-dev libxrandr-dev libxi-dev libgl1-mesa-dev xdotool
-
-cargo build --features keyboard --bin keyboard --release
+nix-shell -p rustup pkgsStatic.stdenv.cc binutils file --run '
+  rustup target add x86_64-unknown-linux-musl
+  export CC_x86_64_unknown_linux_musl=x86_64-unknown-linux-musl-cc
+  export AR_x86_64_unknown_linux_musl=x86_64-unknown-linux-musl-ar
+  export CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_LINKER=x86_64-unknown-linux-musl-cc
+  cargo build --locked --features keyboard --bin keyboard --release --target x86_64-unknown-linux-musl
+  file target/x86_64-unknown-linux-musl/release/keyboard
+  readelf -l target/x86_64-unknown-linux-musl/release/keyboard
+  readelf -d target/x86_64-unknown-linux-musl/release/keyboard
+'
 ```
+
+The GUI still needs a running display server and graphics/input drivers; those are loaded at runtime by the GUI backend and are not part of the static ELF. The release build verifies that the binary has no ELF interpreter or direct shared-library dependencies.
 
 ### Desktop app — Windows
 

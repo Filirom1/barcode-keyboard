@@ -56,7 +56,21 @@ nix-shell -p cargo xdotool --run "cargo build --features keyboard --bin keyboard
 
 # Run
 nix-shell -p cargo xdotool --run "cargo run --features keyboard --bin keyboard"
+
+# Static Linux release binary (musl; no ELF interpreter/DT_NEEDED dependencies)
+nix-shell -p rustup pkgsStatic.stdenv.cc binutils file --run '
+  rustup target add x86_64-unknown-linux-musl
+  export CC_x86_64_unknown_linux_musl=x86_64-unknown-linux-musl-cc
+  export AR_x86_64_unknown_linux_musl=x86_64-unknown-linux-musl-ar
+  export CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_LINKER=x86_64-unknown-linux-musl-cc
+  cargo build --locked --features keyboard --bin keyboard --release --target x86_64-unknown-linux-musl
+  file target/x86_64-unknown-linux-musl/release/keyboard
+  readelf -l target/x86_64-unknown-linux-musl/release/keyboard
+  readelf -d target/x86_64-unknown-linux-musl/release/keyboard
+'
 ```
+
+The musl binary is independent of glibc, but its GUI still uses the host display server and graphics/input drivers at runtime.
 
 ### Dev Server
 
