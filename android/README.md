@@ -69,6 +69,19 @@ export ANDROID_KEY_PASSWORD='…'
 
 Any Gradle task graph that packages a release APK or bundle fails closed unless all four values are present (including aggregate tasks such as `assemble` and `build`). The release APK is at `android/app/build/outputs/apk/release/app-release.apk`.
 
+### Configure GitHub Actions signing
+
+Authenticate `gh` for this repository, then run the interactive setup script inside the Nix shell:
+
+```sh
+gh auth login
+nix-shell android/shell.nix --run "./android/setup-github-secrets.sh"
+```
+
+The script asks for the existing local keystore path, alias, and passwords; it validates the keystore and private-key password locally, then stores these repository Actions secrets using `gh secret set`: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD`. It does not create a keystore, print passwords, or add them to Git. The base64 keystore must fit GitHub's 48 KiB secret limit.
+
+On a `v*` tag, `.github/workflows/release.yml` restores the keystore to the runner's temporary directory, builds the signed APK inside `nix-shell android/shell.nix`, and attaches `barcode-keyboard-android.apk` to the GitHub release. The signing key must remain the same for all app updates.
+
 Before distributing a release, publish the release package ID and SHA-256 signing-certificate fingerprint in the account site's `.well-known/assetlinks.json`. The current file is deliberately a placeholder until the persistent release key exists. Obtainium should be configured to track the APK asset from a new authorized GitHub release; do not overwrite the existing `v0.6.0` release.
 
 To display the certificate fingerprint:
@@ -77,4 +90,4 @@ To display the certificate fingerprint:
 keytool -list -v -keystore "$ANDROID_KEYSTORE_FILE" -alias "$ANDROID_KEY_ALIAS"
 ```
 
-No Android build or signing key is configured in GitHub Actions.
+The GitHub Actions secrets are not set automatically; run the setup script above once after creating or selecting the persistent release keystore.

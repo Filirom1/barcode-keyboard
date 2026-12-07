@@ -60,7 +60,7 @@ On WSL2, keystrokes are injected via `powershell.exe SendKeys` (types into focus
 
 The Android app scans the same desktop QR code and sends barcodes through a native Iroh endpoint. Its scanning screen uses JourneyApps ZXing directly, with native continuous autofocus and torch controls—no WebView camera. It uses mDNS for direct LAN discovery and Iroh relays as fallback. Verified Android App Links open the installed app; without it, the HTTPS URL continues to the browser scanner.
 
-See [`android/README.md`](android/README.md) for local Nix builds, sideloading, and persistent release-signing setup. Builds are local only; no Android CI build or signing key is configured. A release key and its fingerprint must be configured before publishing APKs or verifying the App Link association.
+See [`android/README.md`](android/README.md) for local Nix builds, sideloading, persistent release signing, and configuring the GitHub Actions signing secrets. Tagged releases build and attach a signed Android APK after the repository secrets are configured; the persistent signing key is never committed. A release key and its fingerprint must be configured before verifying the App Link association.
 
 ## Preferences
 
