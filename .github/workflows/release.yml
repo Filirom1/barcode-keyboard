@@ -3,6 +3,7 @@ name: Build & Release
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
 
 env:
   CARGO_TERM_COLOR: always
@@ -147,6 +148,7 @@ jobs:
   # ── GitHub Release (on tag) ──────────────────────────────────────────────────
   release:
     name: GitHub Release
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
     needs: [build-wasm, build-linux, build-windows, build-android]
     runs-on: ubuntu-latest
     permissions:

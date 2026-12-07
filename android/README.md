@@ -80,7 +80,7 @@ nix-shell android/shell.nix --run "./android/setup-github-secrets.sh"
 
 The script asks for the existing local keystore path, alias, and passwords; it validates the keystore and private-key password locally, then stores these repository Actions secrets using `gh secret set`: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD`. It does not create a keystore, print passwords, or add them to Git. The base64 keystore must fit GitHub's 48 KiB secret limit.
 
-On a `v*` tag, `.github/workflows/release.yml` restores the keystore to the runner's temporary directory, builds the signed APK inside `nix-shell android/shell.nix`, and attaches `barcode-keyboard-android.apk` to the GitHub release. The signing key must remain the same for all app updates.
+On a `v*` tag, `.github/workflows/release.yml` restores the keystore to the runner's temporary directory, builds the signed APK inside `nix-shell android/shell.nix`, and attaches `barcode-keyboard-android.apk` to the GitHub release. You can also manually dispatch **Build & Release** on a branch to build and inspect the artifacts without publishing a release. The signing key must remain the same for all app updates.
 
 Before distributing a release, publish the release package ID and SHA-256 signing-certificate fingerprint in the account site's `.well-known/assetlinks.json`. The current file is deliberately a placeholder until the persistent release key exists. Obtainium should be configured to track the APK asset from a new authorized GitHub release; do not overwrite the existing `v0.6.0` release.
 
