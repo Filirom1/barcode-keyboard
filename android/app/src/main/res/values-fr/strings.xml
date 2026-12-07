@@ -1,0 +1,134 @@
+<resources>
+    <string name="app_name">Barcode Keyboard</string>
+    <string name="app_description">Scannez des codes-barres avec votre téléphone et envoyez-les au PC via Iroh.</string>
+    <string name="scan_qr_button">Scanner le QR code du PC</string>
+    <string name="receiver_url_label">ou collez l’URL du récepteur / son identifiant</string>
+    <string name="receiver_url_hint">https://…/scanner.html?endpoint=…</string>
+    <string name="start_scanning_button">Démarrer le scan</string>
+    <string name="app_footer">Le scan fonctionne hors ligne sur le même réseau local. Les relais Internet restent disponibles si nécessaire.</string>
+    <string name="qr_scan_prompt">Scannez le QR code affiché par l’application PC</string>
+    <string name="invalid_endpoint">Saisissez un identifiant Iroh valide ou scannez le QR code du PC.</string>
+    <string name="invalid_receiver_endpoint">Identifiant du récepteur invalide.</string>
+    <string name="camera_permission_required">L’autorisation d’utiliser la caméra est nécessaire pour scanner.</string>
+    <string name="scanner_title">Barcode Keyboard</string>
+    <string name="local_mode_status">Mode local — les scans restent sur cet appareil</string>
+    <string name="starting_endpoint">Démarrage du point d’accès sécurisé…</string>
+    <string name="ready_to_send">Prêt à envoyer au récepteur</string>
+    <string name="no_barcode_scanned">Aucun code-barres scanné</string>
+    <string name="ready_to_scan">Prêt à scanner</string>
+    <string name="point_camera">Pointez la caméra vers un code-barres</string>
+    <string name="enable_a_format">Activez au moins un format dans les réglages</string>
+    <string name="torch_off">Lampe éteinte</string>
+    <string name="torch_on">Lampe allumée</string>
+    <string name="torch_unavailable">La lampe torche n’est pas disponible sur cette caméra.</string>
+    <string name="copy_button">Copier</string>
+    <string name="settings_button">Réglages</string>
+    <string name="manual_hint">Saisir un code-barres</string>
+    <string name="keyboard_text_button">ABC</string>
+    <string name="keyboard_numeric_button">123</string>
+    <string name="record_button">Enregistrer</string>
+    <string name="send_button">Envoyer</string>
+    <string name="recent_prefix">Récents : </string>
+    <string name="recorded_locally">Enregistré localement</string>
+    <string name="recorded_locally_format">Enregistré localement · %1$s</string>
+    <string name="scanned_format">Scanné · %1$s</string>
+    <string name="waiting_for_connection">Code détecté — attente de la connexion sécurisée…</string>
+    <string name="sending_format">Envoi · %1$s</string>
+    <string name="sent_to_receiver_path_format">Envoyé au récepteur · %1$s · %2$s</string>
+    <string name="network_path_direct">IP directe</string>
+    <string name="network_path_relay">Via un relais</string>
+    <string name="network_path_other">Autre chemin</string>
+    <string name="network_path_unknown">Chemin inconnu</string>
+    <string name="send_failed_format">Échec de l’envoi : %1$s</string>
+    <string name="connection_failed_format">Échec de la connexion : %1$s</string>
+    <string name="scan_not_sent">Les scans ne seront pas envoyés. Vérifiez le récepteur puis réessayez.</string>
+    <string name="camera_start_failed_format">Impossible de démarrer la caméra : %1$s</string>
+    <string name="copy_first">Scannez d’abord un code-barres.</string>
+    <string name="barcode_copied">Code-barres copié.</string>
+    <string name="manual_type">Manuel</string>
+    <string name="format_barcode">Code-barres</string>
+    <string name="back_content_description">Retour</string>
+    <string name="history_empty">Aucun code-barres enregistré</string>
+    <string name="history_delete_hint">Appuyez longuement sur un scan pour le supprimer.</string>
+    <string name="receiver_dedup_history_note">L’historique du téléphone peut différer des codes conservés par le récepteur.</string>
+    <string name="delete_scan_confirm">Supprimer ce scan de l’historique ?</string>
+    <string name="history_title">Scans</string>
+    <plurals name="history_count_description">
+        <item quantity="one">Historique des scans, %1$d élément</item>
+        <item quantity="other">Historique des scans, %1$d éléments</item>
+        <item quantity="many">Historique des scans, %1$d éléments</item>
+    </plurals>
+    <plurals name="history_dialog_title">
+        <item quantity="one">Scans (%1$d)</item>
+        <item quantity="other">Scans (%1$d)</item>
+        <item quantity="many">Scans (%1$d)</item>
+    </plurals>
+    <string name="history_item_type_time_status">%1$s · %2$s · %3$s</string>
+    <string name="history_status_local">Local</string>
+    <string name="history_status_pending">En attente</string>
+    <string name="history_status_sending">Envoi…</string>
+    <string name="history_status_sent">Envoyé</string>
+    <string name="history_status_failed">Échec</string>
+    <string name="history_status_not_sent">Non envoyé</string>
+    <string name="history_status_unknown">Inconnu</string>
+    <string name="retry_button">Réessayer</string>
+    <string name="delete_button">Supprimer</string>
+    <string name="close_button">Fermer</string>
+    <string name="clear_all_button">Tout effacer</string>
+    <string name="copy_all_button">Tout copier</string>
+    <string name="share_button">Partager</string>
+    <string name="clear_history_confirm">Voulez-vous vraiment effacer tout l’historique ?</string>
+    <string name="history_cleared">Historique effacé.</string>
+    <string name="history_copied">Historique copié.</string>
+    <string name="copied_to_clipboard">Copié dans le presse-papiers.</string>
+    <string name="share_history_title">Codes-barres scannés</string>
+    <string name="share_history_subject">%1$s (%2$d) — %3$s</string>
+    <string name="share_title_hint">Titre de la liste de codes (facultatif)</string>
+    <string name="share_scanner_button">Partager le lien du scanner</string>
+    <string name="share_scanner_title">Partager le scanner configuré</string>
+    <string name="share_scanner_text">Voici le scanner configuré avec mes formats de codes-barres.</string>
+    <string name="settings_title">Réglages du scanner</string>
+    <string name="formats_label">Formats de codes-barres</string>
+    <string name="prefix_label">Préfixe</string>
+    <string name="prefix_hint">ex. ART-</string>
+    <string name="transform_label">Transformation</string>
+    <string name="ignore_label">Ignorer (expression régulière)</string>
+    <string name="ignore_hint">ex. ^TEST</string>
+    <string name="dedup_label">Déduplication</string>
+    <string name="save_button">Enregistrer</string>
+    <string name="reset_button">Réinitialiser les réglages</string>
+    <string name="cancel_button">Annuler</string>
+    <string name="confirm_reset_settings">Restaurer les réglages par défaut ?</string>
+    <string name="settings_saved">Réglages enregistrés.</string>
+    <string name="format_ean13">EAN-13</string>
+    <string name="format_ean8">EAN-8</string>
+    <string name="format_upca">UPC-A</string>
+    <string name="format_upce">UPC-E</string>
+    <string name="format_code39">Code 39</string>
+    <string name="format_code128">Code 128</string>
+    <string name="format_qrcode">QR Code</string>
+    <string name="format_pdf417">PDF417</string>
+    <string name="format_itf">ITF</string>
+    <string name="format_codabar">Codabar</string>
+    <string name="format_code93">Code 93</string>
+    <string name="format_databar">DataBar</string>
+    <string-array name="transform_options">
+        <item>Aucune</item>
+        <item>Majuscules</item>
+        <item>Minuscules</item>
+        <item>Nettoyer (trim)</item>
+    </string-array>
+    <string-array name="dedup_options">
+        <item>Consécutifs</item>
+        <item>Tous les doublons</item>
+        <item>Désactivée</item>
+    </string-array>
+    <string-array name="dedup_seconds_options">
+        <item>Immédiat</item>
+        <item>2 s</item>
+        <item>5 s</item>
+        <item>10 s</item>
+        <item>30 s</item>
+        <item>60 s</item>
+    </string-array>
+</resources>

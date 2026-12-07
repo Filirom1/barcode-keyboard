@@ -27,10 +27,12 @@ fn barcode_rgba(size: u32) -> (Vec<u8>, u32, u32) {
     let w = size as usize;
     let h = size as usize;
     // 26-column barcode pattern (0=white, 1=black), fits in 32px with 3px quiet zones each side
-    const BARS: [u8; 26] = [1,1,0,1,0,1,1,0,1,1,0,1,0,0,1,0,1,1,0,1,0,1,0,1,1,0];
-    let bar_top    = h / 8;         // ~4 px
-    let bar_bottom = h * 7 / 8;    // ~28 px
-    let quiet      = h / 10 + 1;   // ~4 px quiet zone on each side
+    const BARS: [u8; 26] = [
+        1, 1, 0, 1, 0, 1, 1, 0, 1, 1, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1, 0, 1, 0, 1, 1, 0,
+    ];
+    let bar_top = h / 8; // ~4 px
+    let bar_bottom = h * 7 / 8; // ~28 px
+    let quiet = h / 10 + 1; // ~4 px quiet zone on each side
 
     let mut rgba = vec![255u8; w * h * 4]; // white, fully opaque
     for y in bar_top..bar_bottom {
@@ -38,9 +40,9 @@ fn barcode_rgba(size: u32) -> (Vec<u8>, u32, u32) {
             let x = quiet + i;
             if x < w && bar == 1 {
                 let base = (y * w + x) * 4;
-                rgba[base]   = 0;   // R
-                rgba[base+1] = 0;   // G
-                rgba[base+2] = 0;   // B
+                rgba[base] = 0; // R
+                rgba[base + 1] = 0; // G
+                rgba[base + 2] = 0; // B
                 // alpha stays 255
             }
         }

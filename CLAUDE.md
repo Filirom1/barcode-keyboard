@@ -99,9 +99,10 @@ The `start()` function (called automatically via `#[wasm_bindgen(start)]`) confi
 
 - **`index.html` + `main.js`**: Original echo demo. URL params `?connect=<id>&payload=<msg>` auto-fill and auto-submit the form.
 - **`receiver.html`**: Barcode receiver (PC side). Spawns iroh node, renders a QR code (via local `qr-creator.min.js`) pointing to `scanner.html?endpoint=<id>`, listens for `received` events, auto-copies content to clipboard.
-- **`scanner.html`**: Barcode scanner (phone side). Camera via `getUserMedia`, decoding via `@undecaf/zbar-wasm` (CDN), sends each detected barcode by calling `node.connect(pcEndpoint, code)` and consuming the returned stream.
+- **`scanner.html`**: Browser barcode scanner (phone side). Camera via `getUserMedia`, decoding via `@undecaf/zbar-wasm`, sends each detected barcode by calling `node.connect(pcEndpoint, code)` and consuming the returned stream.
+- **Android app**: `MainActivity` scans the receiver QR or accepts a URL/endpoint ID; `ScannerActivity` uses JourneyApps `DecoratedBarcodeView` for native continuous scanning, autofocus, and torch control. It connects directly to `NativeIroh` through JNI and does not load the web scanner in a WebView.
 
-The scanner page reads `?endpoint=<id>` from the URL to know where to send barcodes. Deduplication: same code within 2 seconds is ignored.
+The web scanner page reads `?endpoint=<id>` from the URL to know where to send barcodes. Android passes the validated endpoint as an activity extra. Browser deduplication ignores the same code within 2 seconds; the native connected scanner uses a 5-second consecutive deduplication window.
 
 ## Key Constraints
 

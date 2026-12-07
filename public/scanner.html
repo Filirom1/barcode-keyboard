@@ -142,8 +142,14 @@
       border-radius: 6px; display: flex; justify-content: space-between; align-items: center;
       gap: 10px;
     }
+    .history-details { flex: 1; min-width: 0; }
     .history-code { font-size: 16px; font-weight: 700; color: #4ade80; word-break: break-all; }
     .history-meta { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+    .history-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .btn-retry-item {
+      background: #1e3a8a; border: 1px solid #3b82f6; border-radius: 5px;
+      color: #dbeafe; font-size: 12px; font-weight: 600; cursor: pointer; padding: 6px 8px;
+    }
     .btn-delete-item {
       background: none; border: none; color: #ef4444; font-size: 22px; cursor: pointer; padding: 4px 10px;
       line-height: 1;
@@ -396,8 +402,7 @@
 </div>
 
 <script type="module">
-import * as zbarWasm from 'https://cdn.jsdelivr.net/npm/@undecaf/zbar-wasm/dist/main.js'
-import init, { EchoNode } from "./wasm/barcode_keyboard.js";
+import * as zbarWasm from './vendor/zbar-wasm/index.js'
 
 // ── Custom Async Confirm Dialog Helper ───────────────────────────────
 function showConfirm(message, yesLabel, noLabel) {
@@ -536,6 +541,13 @@ const TRANSLATIONS = {
     confirmReset: 'Voulez-vous vraiment restaurer les réglages par défaut ?',
     noBarcodes: 'Aucun code-barres enregistré',
     deleteTitle: 'Supprimer',
+    retry: 'Réessayer',
+    historyStatusLocal: 'Local',
+    historyStatusSending: 'Envoi…',
+    historyStatusSent: 'Envoyé',
+    historyStatusFailed: 'Échec',
+    historyStatusNotSent: 'Non envoyé',
+    historyStatusUnknown: 'Inconnu',
     manualBtn: '⌨️ Saisir',
     manualTitle: '⌨️ Saisie Manuel',
     manualLabel: 'Code-barres',
@@ -595,6 +607,13 @@ const TRANSLATIONS = {
     confirmReset: 'Are you sure you want to restore default settings?',
     noBarcodes: 'No barcodes recorded',
     deleteTitle: 'Delete',
+    retry: 'Retry',
+    historyStatusLocal: 'Local',
+    historyStatusSending: 'Sending…',
+    historyStatusSent: 'Sent',
+    historyStatusFailed: 'Failed',
+    historyStatusNotSent: 'Not sent',
+    historyStatusUnknown: 'Unknown',
     manualBtn: '⌨️ Enter',
     manualTitle: '⌨️ Manual Entry',
     manualLabel: 'Barcode',
@@ -656,20 +675,86 @@ if (!localMode) {
 
 // ── iroh ─────────────────────────────────────────────────────────────────────
 let node = null
+let useNativeIroh = false
+let nativeConnectId = 0
+const NATIVE_CONNECT_TIMEOUT_MS = 20_000
+const nativeConnectRequests = new Map()
+if (window.AndroidIroh) {
+  window.AndroidIroh.onmessage = event => {
+    try {
+      const response = JSON.parse(event.data)
+      const request = nativeConnectRequests.get(String(response.id))
+      if (!request) return
+      clearTimeout(request.timeout)
+      nativeConnectRequests.delete(String(response.id))
+      if (response.error) request.reject(new Error(response.error))
+      else request.resolve(response)
+    } catch (error) {
+      console.error('[iroh] invalid response from Android bridge', error)
+    }
+  }
+}
+
+function requestAndroidIroh(type, values = {}, timeoutMs = NATIVE_CONNECT_TIMEOUT_MS) {
+  return new Promise((resolve, reject) => {
+    const id = String(++nativeConnectId)
+    const timeout = setTimeout(() => {
+      nativeConnectRequests.delete(id)
+      reject(new Error('Native Iroh request timed out'))
+    }, timeoutMs)
+    nativeConnectRequests.set(id, { resolve, reject, timeout })
+    try {
+      window.AndroidIroh.postMessage(JSON.stringify({ id, type, ...values }))
+    } catch (err) {
+      clearTimeout(timeout)
+      nativeConnectRequests.delete(id)
+      reject(err)
+    }
+  })
+}
+
+function connectViaAndroid(endpoint, payload) {
+  return requestAndroidIroh('connect', { endpoint, payload })
+}
+
+async function initWasmIroh() {
+  irohStatus.textContent = t.loadingWasm
+  const { default: initWasm, EchoNode } = await import('./wasm/barcode_keyboard.js')
+  await initWasm()
+  irohStatus.textContent = t.startingIroh
+  node = await EchoNode.spawn()
+}
 
 async function initIroh() {
+  if (window.AndroidIroh && localMode) {
+    irohDot.className = 'ready'
+    irohDot.style.background = '#3b82f6'
+    irohStatus.textContent = t.localMode
+    return
+  }
+
   if (!localMode) {
-    irohStatus.textContent = t.loadingWasm
-    try {
-      await init()
-      irohStatus.textContent = t.startingIroh
-      node = await EchoNode.spawn()
-      irohDot.className = 'ready'
-      irohStatus.textContent = t.ready
-    } catch (err) {
-      irohDot.className = 'error'
-      irohStatus.textContent = 'iroh error: ' + err.message
+    if (window.AndroidIroh) {
+      try {
+        const response = await requestAndroidIroh('isReady', {}, 3_000)
+        useNativeIroh = response.ready === true
+      } catch (err) {
+        console.error('[iroh] native readiness check failed', err)
+      }
     }
+    if (!useNativeIroh) {
+      console.warn('[iroh] native endpoint unavailable; trying the WASM fallback')
+      try {
+        await initWasmIroh()
+      } catch (err) {
+        console.error('[iroh] WASM endpoint startup failed', err)
+        irohDot.className = 'error'
+        irohStatus.textContent = 'iroh error: ' + err.message
+        return
+      }
+    }
+    irohDot.className = 'ready'
+    irohStatus.textContent = useNativeIroh ? t.ready : 'Ready (WASM fallback)'
   } else {
     irohDot.className = 'ready'
     irohDot.style.background = '#3b82f6' // Nice blue dot for local-only mode
@@ -721,12 +806,31 @@ if (localMode && formatsParamOnLoad) {
 }
 
 // ── History Helpers ──────────────────────────────────────────────────────────
+let historyLoaded = false
+
+function createHistoryId() {
+  return globalThis.crypto?.randomUUID?.() || `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`
+}
+
 function getHistory() {
+  let list
   try {
-    return JSON.parse(localStorage.getItem('scanned_barcodes')) || []
+    list = JSON.parse(localStorage.getItem('scanned_barcodes')) || []
   } catch {
     return []
   }
+  if (!Array.isArray(list)) return []
+
+  let changed = false
+  for (const item of list) {
+    if (!item || typeof item !== 'object') continue
+    if (!item.id) { item.id = createHistoryId(); changed = true }
+    if (!item.status) { item.status = 'unknown'; changed = true }
+    else if (!historyLoaded && item.status === 'sending') { item.status = 'failed'; changed = true }
+  }
+  if (changed) localStorage.setItem('scanned_barcodes', JSON.stringify(list))
+  historyLoaded = true
+  return list
 }
 
 function escapeHtml(str) {
@@ -754,25 +858,52 @@ function updateHistoryUI() {
 
   historyList.innerHTML = list.map((item, index) => {
     const time = new Date(item.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+    const statusLabel = ({
+      local: t.historyStatusLocal,
+      sending: t.historyStatusSending,
+      sent: t.historyStatusSent,
+      failed: t.historyStatusFailed,
+      notSent: t.historyStatusNotSent,
+      unknown: t.historyStatusUnknown,
+    })[item.status] || t.historyStatusUnknown
+    const retryButton = pcEndpoint && ['failed', 'notSent', 'unknown'].includes(item.status)
+      ? `<button class="btn-retry-item" data-id="${escapeHtml(item.id)}">${t.retry}</button>`
+      : ''
     return `
       <li class="history-item">
-        <div>
+        <div class="history-details">
           <div class="history-code">${escapeHtml(item.code)}</div>
-          <div class="history-meta">${escapeHtml(item.type)} · ${time}</div>
+          <div class="history-meta">${escapeHtml(item.type)} · ${time} · ${statusLabel}</div>
         </div>
-        <button class="btn-delete-item" data-index="${index}" title="${t.deleteTitle}">&times;</button>
+        <div class="history-actions">
+          ${retryButton}
+          <button class="btn-delete-item" data-index="${index}" title="${t.deleteTitle}">&times;</button>
+        </div>
       </li>
     `
   }).join('')
 }
 
-function saveBarcodeToHistory(code, type) {
+function saveBarcodeToHistory(code, type, status = localMode ? 'local' : 'unknown') {
   const list = getHistory()
-  list.unshift({
+  const item = {
+    id: createHistoryId(),
     code,
     type: fmtType(type),
-    timestamp: Date.now()
-  })
+    timestamp: Date.now(),
+    status,
+  }
+  list.unshift(item)
+  localStorage.setItem('scanned_barcodes', JSON.stringify(list))
+  updateHistoryUI()
+  return item
+}
+
+function updateHistoryStatus(id, status) {
+  const list = getHistory()
+  const item = list.find(entry => entry.id === id)
+  if (!item) return
+  item.status = status
   localStorage.setItem('scanned_barcodes', JSON.stringify(list))
   updateHistoryUI()
 }
@@ -845,7 +976,9 @@ resetBtn.addEventListener('click', async () => {
 })
 
 shareUrlBtn.addEventListener('click', async () => {
-  const shareUrl = location.href
+  const shareUrl = window.AndroidIroh
+    ? new URL(location.search, 'https://filirom1.github.io/barcode-keyboard/scanner.html').href
+    : location.href
   if (navigator.share) {
     try {
       await navigator.share({
@@ -955,6 +1088,13 @@ closeHistory.addEventListener('click', () => {
 })
 
 historyList.addEventListener('click', (e) => {
+  const retryBtn = e.target.closest('.btn-retry-item')
+  if (retryBtn) {
+    const item = getHistory().find(entry => entry.id === retryBtn.dataset.id)
+    if (item) void sendBarcode(item.code, item.id)
+    return
+  }
+
   const deleteBtn = e.target.closest('.btn-delete-item')
   if (!deleteBtn) return
   const index = parseInt(deleteBtn.getAttribute('data-index'), 10)
@@ -1094,46 +1234,114 @@ const fmtType = t => TYPE_LABELS[t] ?? t.replace('ZBAR_', '')
 function setStatus(cls, text) { dot.className = cls; lastMeta.textContent = text }
 
 const CAM_CONSTRAINTS = {
-  video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }
+  video: {
+    facingMode: { ideal: 'environment' },
+    width: { ideal: 1920 },
+    height: { ideal: 1080 },
+    // Advanced constraints are optional, so cameras without Image Capture focus controls ignore this.
+    advanced: [{ focusMode: 'continuous' }],
+  }
 }
 
 async function startCamera() {
+  if (document.visibilityState !== 'visible') return
+  let stream = null
+  console.info('[camera] requesting rear camera', JSON.stringify(CAM_CONSTRAINTS))
   try {
-    const stream = await navigator.mediaDevices.getUserMedia(CAM_CONSTRAINTS)
+    stream = await navigator.mediaDevices.getUserMedia(CAM_CONSTRAINTS)
+    if (document.visibilityState !== 'visible') {
+      stream.getTracks().forEach(track => track.stop())
+      return
+    }
+    const track = stream.getVideoTracks()[0]
+    if (track) {
+      const settings = track.getSettings?.() ?? {}
+      let focusModes = []
+      try { focusModes = track.getCapabilities?.().focusMode ?? [] } catch (error) {
+        console.warn('[camera] could not read camera capabilities', error)
+      }
+      console.info('[camera] stream acquired', JSON.stringify({
+        width: settings.width, height: settings.height, facingMode: settings.facingMode,
+        frameRate: settings.frameRate, focusMode: settings.focusMode, focusModes,
+      }))
+      track.addEventListener('ended', () => console.error('[camera] video track ended'))
+      track.addEventListener('mute', () => console.warn('[camera] video track muted'))
+      track.addEventListener('unmute', () => console.info('[camera] video track unmuted'))
+
+      // Some WebViews omit focusMode from getCapabilities even though the camera accepts it.
+      // Try the optional constraint unconditionally, both during acquisition and on the live track.
+      try {
+        await track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] })
+        const applied = track.getSettings?.() ?? {}
+        console.info('[camera] continuous autofocus requested', JSON.stringify({
+          capabilityReported: focusModes.includes('continuous'), focusMode: applied.focusMode ?? null,
+        }))
+      } catch (error) {
+        console.warn('[camera] continuous autofocus request failed', error.name, error.message)
+      }
+    } else {
+      console.error('[camera] getUserMedia returned a stream without a video track')
+    }
+
+    if (document.visibilityState !== 'visible') {
+      stream.getTracks().forEach(track => track.stop())
+      return
+    }
     video.srcObject = stream
     await video.play()
+    console.info('[camera] preview playing', video.videoWidth, 'x', video.videoHeight)
     setStatus('ok', t.pointCamera)
   } catch (e) {
+    console.error('[camera] start failed', e.name, e.message, e.constraint ?? '', e.stack ?? '')
+    stream?.getTracks().forEach(track => track.stop())
+    if (video.srcObject === stream) video.srcObject = null
     setStatus('warn', t.cameraError + e.message)
   }
 }
 
 // ── Global initialization ───────────────────────────────────────────────────
 async function initApp() {
+  console.info('[scanner] initialization started; localMode=', localMode,
+    'endpointPresent=', Boolean(pcEndpoint))
   // 1. Start Iroh and network connections in parallel
   await initIroh()
+  console.info('[scanner] Iroh initialization finished; native=', Boolean(window.AndroidIroh),
+    'wasmNodeReady=', Boolean(node))
 
   // 2. Load zbar-wasm scanner
   try {
     scanner = await zbarWasm.getDefaultScanner()
     updateScannerFormats()
+    console.info('[scanner] ZBar decoder ready')
   } catch (err) {
-    console.error('Failed to load zbar scanner:', err)
+    console.error('[scanner] failed to load ZBar decoder', err)
   }
 
   // 3. Start the camera feed
   await startCamera()
 }
 
-initApp().catch(err => console.error('Initialization failed:', err))
+initApp().catch(err => console.error('[scanner] initialization failed', err))
 
 function isStreamDead() {
   const tracks = video.srcObject?.getVideoTracks() ?? []
   return tracks.length === 0 || tracks.some(t => t.readyState === 'ended')
 }
 
+function stopCamera() {
+  const stream = video.srcObject
+  if (stream) stream.getTracks().forEach(track => track.stop())
+  video.pause()
+  video.srcObject = null
+  console.info('[camera] stopped while scanner is in the background')
+}
+
 document.addEventListener('visibilitychange', async () => {
-  if (document.visibilityState !== 'visible') return
+  console.info('[scanner] visibility changed:', document.visibilityState)
+  if (document.visibilityState !== 'visible') {
+    stopCamera()
+    return
+  }
   if (isStreamDead()) {
     setStatus('warn', t.resumingCamera)
     await startCamera()
@@ -1141,9 +1349,12 @@ document.addEventListener('visibilitychange', async () => {
 })
 
 video.addEventListener('pause', async () => {
+  if (document.visibilityState !== 'visible') return
+  console.warn('[camera] preview paused')
   try {
     await video.play()
-  } catch {
+  } catch (error) {
+    console.warn('[camera] could not resume preview directly', error.name, error.message)
     if (isStreamDead()) {
       setStatus('warn', t.resumingCamera)
       await startCamera()
@@ -1224,23 +1435,41 @@ function redraw() {
 
 // ── Send via iroh ─────────────────────────────────────────────────────────────
 let sending = false
-async function sendBarcode(code) {
-  if (!node || !pcEndpoint || sending) return
+async function sendBarcode(code, historyId) {
+  if (!historyId) return
+  if ((!node && !useNativeIroh) || !pcEndpoint || sending) {
+    updateHistoryStatus(historyId, 'notSent')
+    if (!sending) setStatus('warn', t.failedToSend)
+    return
+  }
+
   sending = true
-  irohDot.className = 'sending'; irohStatus.textContent = 'Sending…'
+  updateHistoryStatus(historyId, 'sending')
+  irohDot.className = 'sending'; irohStatus.textContent = t.sending
+  let finalStatus = 'sent'
   try {
-    const stream = node.connect(pcEndpoint, code)
-    for await (const event of stream) {
-      if (event.type === 'closed') break
+    if (useNativeIroh) {
+      await connectViaAndroid(pcEndpoint, code)
+    } else {
+      const stream = node.connect(pcEndpoint, code)
+      for await (const event of stream) {
+        if (event.type === 'closed') {
+          if (event.error) throw new Error(event.error)
+          break
+        }
+      }
     }
     irohDot.className = 'ready'; irohStatus.textContent = '✓ ' + code
-    setStatus('ok', 'Sent to PC')
+    setStatus('ok', t.sentToPc)
   } catch (err) {
+    finalStatus = 'failed'
     irohDot.className = 'error'; irohStatus.textContent = 'Error: ' + err.message
-    setStatus('warn', 'Failed to send to PC')
-    setTimeout(() => { irohDot.className = 'ready'; irohStatus.textContent = 'Ready' }, 3000)
+    setStatus('warn', t.failedToSend)
+    setTimeout(() => { irohDot.className = 'ready'; irohStatus.textContent = t.ready }, 3000)
+  } finally {
+    sending = false
+    updateHistoryStatus(historyId, finalStatus)
   }
-  sending = false
 }
 
 // ── Scan loop ─────────────────────────────────────────────────────────────────
@@ -1340,12 +1569,12 @@ async function tick() {
               lastCode.textContent = rawCode
               lastMeta.textContent = `${fmtType(sym.typeName)}  ·  ${new Date().toLocaleTimeString()}`
               
-              // Save raw Copy to local backup history so no data is ever lost
-              saveBarcodeToHistory(rawCode, sym.typeName)
+              // Keep the backup entry and send result linked for later retry.
+              const historyItem = saveBarcodeToHistory(rawCode, sym.typeName, 'sending')
               
               if (tapped) navigator.vibrate?.(55)
               setStatus('send', t.sendingToPc)
-              sendBarcode(rawCode)
+              void sendBarcode(rawCode, historyItem.id)
             }
           }
         }

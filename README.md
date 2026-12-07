@@ -56,6 +56,12 @@ On WSL2, keystrokes are injected via `powershell.exe SendKeys` (types into focus
 
 > A GUI mode is also available (run without `--terminal`), but requires a working display server.
 
+## Android app
+
+The Android app scans the same desktop QR code and sends barcodes through a native Iroh endpoint. Its scanning screen uses JourneyApps ZXing directly, with native continuous autofocus and torch controls—no WebView camera. It uses mDNS for direct LAN discovery and Iroh relays as fallback. Verified Android App Links open the installed app; without it, the HTTPS URL continues to the browser scanner.
+
+See [`android/README.md`](android/README.md) for local Nix builds, sideloading, and persistent release-signing setup. Builds are local only; no Android CI build or signing key is configured. A release key and its fingerprint must be configured before publishing APKs or verifying the App Link association.
+
 ## Preferences
 
 The desktop app has a **Preferences** panel (collapsible, below the QR code) for customising scanner behaviour. Settings are persisted to `~/.config/barcode-keyboard/config.json`.
@@ -215,9 +221,9 @@ The iroh protocol uses ALPN `b"iroh/example-browser-echo/0"`. Both sides speak t
 ## Built with
 
 - [iroh](https://iroh.computer) — direct peer-to-peer connectivity over QUIC/WebRTC; no server needed
-- [zbar-wasm](https://github.com/undecaf/zbar-wasm) — barcode decoding in the browser via WebAssembly
+- [zbar-wasm](https://github.com/undecaf/zbar-wasm) — barcode decoding in the browser via WebAssembly (vendored 0.11.0 under LGPL-2.1-or-later; see `public/vendor/zbar-wasm/NOTICE.md`)
 - [egui / eframe](https://github.com/emilk/egui) — immediate-mode GUI for the native desktop app
 
 ## License
 
-MIT
+Project code is MIT. The vendored ZBar decoder is separately licensed under LGPL-2.1-or-later; its license and source references are included in `public/vendor/zbar-wasm/`.

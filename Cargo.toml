@@ -31,6 +31,7 @@ sys-locale = { version = "0.3", optional = true }
 console_error_panic_hook = "0.1.7"
 getrandom = { version = "0.4", features = ["wasm_js"] }
 iroh = { version = "1.6", default-features = false, features = ["tls-ring"] }
+iroh-mdns-address-lookup = { version = "0.6.1", optional = true }
 n0-future = "0.3"
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = { version = "1", optional = true }
@@ -45,6 +46,9 @@ wasm-bindgen = "=0.2.130"
 wasm-bindgen-futures = "0.4.80"
 wasm-streams = "0.5"
 
+[target.'cfg(target_os = "android")'.dependencies]
+jni = { version = "0.22.4", optional = true }
+
 [target.'cfg(windows)'.dependencies]
 windows = { version = "0.101", features = [
     "Win32_Foundation",
@@ -52,8 +56,11 @@ windows = { version = "0.101", features = [
 ] }
 
 [features]
-cli = ["tokio/full", "dep:clap"]
-keyboard = ["tokio/full", "dep:eframe", "dep:enigo", "dep:qrcode", "dep:sys-locale", "dep:dirs", "dep:serde_json", "dep:regex", "dep:chrono", "hid", "dep:tokio-serial"]
+cli = ["tokio/full", "dep:clap", "lan-discovery"]
+keyboard = ["tokio/full", "dep:eframe", "dep:enigo", "dep:qrcode", "dep:sys-locale", "dep:dirs", "dep:serde_json", "dep:regex", "dep:chrono", "hid", "dep:tokio-serial", "lan-discovery"]
+android = ["tokio/full", "dep:jni", "lan-discovery"]
+android-debug-logs = ["android"]
+lan-discovery = ["dep:iroh-mdns-address-lookup"]
 hid = []
 
 [build-dependencies]

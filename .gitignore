@@ -2,3 +2,16 @@
 /target
 /.venv
 /.claude/
+/Filirom1.github.io/
+/android/.gradle/
+/android/build/
+/android/local.properties
+/android/app/build/
+/analytics.settings
+/.android-cargo/
+/.android-rustup/
+/.gradle-home/
+/.android-user-home/
+/.android/
+*.jks
+*.keystore

@@ -11,6 +11,9 @@ use tokio::sync::broadcast;
 use tokio_stream::wrappers::BroadcastStream;
 use tracing::info;
 
+#[cfg(feature = "lan-discovery")]
+use iroh_mdns_address_lookup::MdnsAddressLookup;
+
 #[derive(Debug, Clone)]
 pub struct EchoNode {
     router: Router,
@@ -23,6 +26,10 @@ impl EchoNode {
             .alpns(vec![Echo::ALPN.to_vec()])
             .bind()
             .await?;
+        #[cfg(feature = "lan-discovery")]
+        endpoint
+            .address_lookup()?
+            .add(MdnsAddressLookup::builder().build(endpoint.id())?);
         let (event_sender, _event_receiver) = broadcast::channel(128);
         let echo = Echo::new(event_sender.clone());
         let router = Router::builder(endpoint).accept(Echo::ALPN, echo).spawn();
@@ -34,6 +41,11 @@ impl EchoNode {
 
     pub fn endpoint(&self) -> &Endpoint {
         self.router.endpoint()
+    }
+
+    pub async fn shutdown(&self) -> Result<()> {
+        self.router.shutdown().await?;
+        Ok(())
     }
 
     pub fn accept_events(&self) -> BoxStream<AcceptEvent> {
@@ -50,7 +62,7 @@ impl EchoNode {
         let endpoint = self.router.endpoint().clone();
         task::spawn(async move {
             let res = connect(&endpoint, endpoint_id, payload, event_sender.clone()).await;
-            let error = res.as_ref().err().map(|err| err.to_string());
+            let error = res.as_ref().err().map(|err| format!("{err:#}"));
             event_sender.send(ConnectEvent::Closed { error }).await.ok();
         });
         Box::pin(event_receiver)
@@ -61,7 +73,7 @@ impl EchoNode {
 #[serde(tag = "type", rename_all = "camelCase")]
 pub enum ConnectEvent {
     Connected,
-    Sent { bytes_sent: u64 },
+    Sent { bytes_sent: u64, path: String },
     Received { bytes_received: u64 },
     Closed { error: Option<String> },
 }
@@ -117,7 +129,7 @@ impl Echo {
     ) -> std::result::Result<(), AcceptError> {
         // We can get the remote's endpoint id from the connection.
         let endpoint_id = connection.remote_id();
-        info!("Accepted connection from {endpoint_id}");
+        info!("Accepted inbound barcode connection");
 
         let (mut send, mut recv) = connection.accept_bi().await?;
 
@@ -128,13 +140,16 @@ impl Echo {
             .await
             .map_err(|e| std::io::Error::other(e))?;
         let content = String::from_utf8_lossy(&bytes).into_owned();
-        info!("Received {} byte(s): {:?}", bytes.len(), content);
+        info!("Received {} byte(s)", bytes.len());
 
         send.write_all(&bytes)
             .await
             .map_err(|e| std::io::Error::other(e))?;
         self.event_sender
-            .send(AcceptEvent::Received { endpoint_id, content })
+            .send(AcceptEvent::Received {
+                endpoint_id,
+                content,
+            })
             .ok();
 
         // By calling `finish` on the send stream we signal that we will not send anything
@@ -167,14 +182,31 @@ async fn connect(
     let connection = endpoint.connect(endpoint_id, Echo::ALPN).await?;
     event_sender.send(ConnectEvent::Connected).await?;
     let (mut send_stream, mut recv_stream) = connection.open_bi().await?;
+    let path_connection = connection.clone();
     let send_task = task::spawn({
         let event_sender = event_sender.clone();
         async move {
             let bytes_sent = payload.len();
             send_stream.write_all(payload.as_bytes()).await?;
+            let path = path_connection
+                .paths()
+                .iter()
+                .find(|path| path.is_selected())
+                .map(|path| {
+                    if path.is_ip() {
+                        "direct"
+                    } else if path.is_relay() {
+                        "relay"
+                    } else {
+                        "other"
+                    }
+                })
+                .unwrap_or("unknown")
+                .to_string();
             event_sender
                 .send(ConnectEvent::Sent {
                     bytes_sent: bytes_sent as u64,
+                    path,
                 })
                 .await?;
             anyhow::Ok(())

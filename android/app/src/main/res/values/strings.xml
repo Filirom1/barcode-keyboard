@@ -1,0 +1,132 @@
+<resources>
+    <string name="app_name">Barcode Keyboard</string>
+    <string name="app_description">Scan barcodes with your phone and send them to the desktop app over Iroh.</string>
+    <string name="scan_qr_button">Scan the desktop QR code</string>
+    <string name="receiver_url_label">or paste a receiver URL / endpoint ID</string>
+    <string name="receiver_url_hint">https://…/scanner.html?endpoint=…</string>
+    <string name="start_scanning_button">Start scanning</string>
+    <string name="app_footer">The scanner works offline on the same local network. Internet relays remain available when needed.</string>
+    <string name="qr_scan_prompt">Scan the QR code displayed by the desktop app</string>
+    <string name="invalid_endpoint">Enter a valid Iroh endpoint ID or scan the desktop QR code.</string>
+    <string name="invalid_receiver_endpoint">Invalid receiver endpoint.</string>
+    <string name="camera_permission_required">Camera permission is required to scan barcodes.</string>
+    <string name="scanner_title">Barcode Keyboard</string>
+    <string name="local_mode_status">Local mode — scans stay on this device</string>
+    <string name="starting_endpoint">Starting secure endpoint…</string>
+    <string name="ready_to_send">Ready to send to receiver</string>
+    <string name="no_barcode_scanned">No barcode scanned yet</string>
+    <string name="ready_to_scan">Ready to scan</string>
+    <string name="point_camera">Point camera at a barcode</string>
+    <string name="enable_a_format">Enable at least one barcode format in Settings</string>
+    <string name="torch_off">Torch off</string>
+    <string name="torch_on">Torch on</string>
+    <string name="torch_unavailable">Torch is unavailable on this camera.</string>
+    <string name="copy_button">Copy</string>
+    <string name="settings_button">Settings</string>
+    <string name="manual_hint">Enter a barcode manually</string>
+    <string name="keyboard_text_button">ABC</string>
+    <string name="keyboard_numeric_button">123</string>
+    <string name="record_button">Record</string>
+    <string name="send_button">Send</string>
+    <string name="recent_prefix">Recent: </string>
+    <string name="recorded_locally">Recorded locally</string>
+    <string name="recorded_locally_format">Recorded locally · %1$s</string>
+    <string name="scanned_format">Scanned · %1$s</string>
+    <string name="waiting_for_connection">Barcode ready — waiting for secure connection…</string>
+    <string name="sending_format">Sending · %1$s</string>
+    <string name="sent_to_receiver_path_format">Sent to receiver · %1$s · %2$s</string>
+    <string name="network_path_direct">Direct IP</string>
+    <string name="network_path_relay">Via relay</string>
+    <string name="network_path_other">Other route</string>
+    <string name="network_path_unknown">Route unknown</string>
+    <string name="send_failed_format">Send failed: %1$s</string>
+    <string name="connection_failed_format">Connection failed: %1$s</string>
+    <string name="scan_not_sent">Scans will not be sent. Check the receiver and try again.</string>
+    <string name="camera_start_failed_format">Could not start camera: %1$s</string>
+    <string name="copy_first">Scan a barcode first.</string>
+    <string name="barcode_copied">Barcode copied.</string>
+    <string name="manual_type">Manual</string>
+    <string name="format_barcode">Barcode</string>
+    <string name="back_content_description">Back</string>
+    <string name="history_empty">No barcodes recorded</string>
+    <string name="history_delete_hint">Long-press a scan to delete it.</string>
+    <string name="receiver_dedup_history_note">The phone’s scan history may differ from the codes kept by the receiver.</string>
+    <string name="delete_scan_confirm">Delete this scan from history?</string>
+    <string name="history_title">Scans</string>
+    <plurals name="history_count_description">
+        <item quantity="one">Scan history, %1$d item</item>
+        <item quantity="other">Scan history, %1$d items</item>
+    </plurals>
+    <plurals name="history_dialog_title">
+        <item quantity="one">Scans (%1$d)</item>
+        <item quantity="other">Scans (%1$d)</item>
+    </plurals>
+    <string name="history_item_type_time_status">%1$s · %2$s · %3$s</string>
+    <string name="history_status_local">Local</string>
+    <string name="history_status_pending">Waiting</string>
+    <string name="history_status_sending">Sending</string>
+    <string name="history_status_sent">Sent</string>
+    <string name="history_status_failed">Failed</string>
+    <string name="history_status_not_sent">Not sent</string>
+    <string name="history_status_unknown">Unknown</string>
+    <string name="retry_button">Retry</string>
+    <string name="delete_button">Delete</string>
+    <string name="close_button">Close</string>
+    <string name="clear_all_button">Clear all</string>
+    <string name="copy_all_button">Copy all</string>
+    <string name="share_button">Share</string>
+    <string name="clear_history_confirm">Are you sure you want to clear the entire history?</string>
+    <string name="history_cleared">History cleared.</string>
+    <string name="history_copied">History copied.</string>
+    <string name="copied_to_clipboard">Copied to clipboard.</string>
+    <string name="share_history_title">Scanned Barcodes</string>
+    <string name="share_history_subject">%1$s (%2$d) — %3$s</string>
+    <string name="share_title_hint">Title for this barcode list (optional)</string>
+    <string name="share_scanner_button">Share scanner link</string>
+    <string name="share_scanner_title">Share configured scanner</string>
+    <string name="share_scanner_text">Here is the scanner configured with my barcode formats.</string>
+    <string name="settings_title">Scanner settings</string>
+    <string name="formats_label">Barcode formats</string>
+    <string name="prefix_label">Prefix</string>
+    <string name="prefix_hint">e.g. ART-</string>
+    <string name="transform_label">Transformation</string>
+    <string name="ignore_label">Ignore (regular expression)</string>
+    <string name="ignore_hint">e.g. ^TEST</string>
+    <string name="dedup_label">Deduplication</string>
+    <string name="save_button">Save</string>
+    <string name="reset_button">Reset to defaults</string>
+    <string name="cancel_button">Cancel</string>
+    <string name="confirm_reset_settings">Restore the default scanner settings?</string>
+    <string name="settings_saved">Settings saved.</string>
+    <string name="format_ean13">EAN-13</string>
+    <string name="format_ean8">EAN-8</string>
+    <string name="format_upca">UPC-A</string>
+    <string name="format_upce">UPC-E</string>
+    <string name="format_code39">Code 39</string>
+    <string name="format_code128">Code 128</string>
+    <string name="format_qrcode">QR Code</string>
+    <string name="format_pdf417">PDF417</string>
+    <string name="format_itf">ITF</string>
+    <string name="format_codabar">Codabar</string>
+    <string name="format_code93">Code 93</string>
+    <string name="format_databar">DataBar</string>
+    <string-array name="transform_options">
+        <item>None</item>
+        <item>Uppercase</item>
+        <item>Lowercase</item>
+        <item>Trim</item>
+    </string-array>
+    <string-array name="dedup_options">
+        <item>Consecutive</item>
+        <item>All duplicates</item>
+        <item>Disabled</item>
+    </string-array>
+    <string-array name="dedup_seconds_options">
+        <item>Immediate</item>
+        <item>2 s</item>
+        <item>5 s</item>
+        <item>10 s</item>
+        <item>30 s</item>
+        <item>60 s</item>
+    </string-array>
+</resources>

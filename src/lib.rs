@@ -1,5 +1,8 @@
 pub mod node;
 
+#[cfg(all(target_os = "android", feature = "android"))]
+pub mod android;
+
 #[cfg(all(target_family = "wasm", target_os = "unknown"))]
 pub mod wasm;
 
