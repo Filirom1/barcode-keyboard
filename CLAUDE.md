@@ -12,16 +12,16 @@ The `ring` crypto crate compiles C code for WASM. The nix-wrapped clang adds `-f
 
 ```bash
 # Debug build
-nix-shell -p cargo llvmPackages.lld llvmPackages.llvm binaryen --run "
-  export CC_wasm32_unknown_unknown=/nix/store/zq0z7g2s1jnks1995nmp8ii6lp0xh6wq-clang-21.1.7/bin/clang
+nix-shell -p cargo rustc llvmPackages.clang-unwrapped llvmPackages.lld llvmPackages.llvm binaryen --run "
+  export CC_wasm32_unknown_unknown=clang
   export AR_wasm32_unknown_unknown=llvm-ar
   cargo build --target=wasm32-unknown-unknown
   PATH=/home/nixos/.cargo/bin:\$PATH wasm-bindgen ./target/wasm32-unknown-unknown/debug/barcode_keyboard.wasm --out-dir=public/wasm --weak-refs --target=web --debug
 "
 
 # Release build (for deployment)
-nix-shell -p cargo llvmPackages.lld llvmPackages.llvm binaryen --run "
-  export CC_wasm32_unknown_unknown=/nix/store/zq0z7g2s1jnks1995nmp8ii6lp0xh6wq-clang-21.1.7/bin/clang
+nix-shell -p cargo rustc llvmPackages.clang-unwrapped llvmPackages.lld llvmPackages.llvm binaryen --run "
+  export CC_wasm32_unknown_unknown=clang
   export AR_wasm32_unknown_unknown=llvm-ar
   cargo build --target=wasm32-unknown-unknown --release
   PATH=/home/nixos/.cargo/bin:\$PATH wasm-bindgen ./target/wasm32-unknown-unknown/release/barcode_keyboard.wasm --out-dir=public/wasm --weak-refs --target=web
@@ -29,9 +29,9 @@ nix-shell -p cargo llvmPackages.lld llvmPackages.llvm binaryen --run "
 "
 ```
 
-`wasm-bindgen-cli` must be version **0.2.114** (matching Cargo.toml pin). Install once with:
+`wasm-bindgen-cli` must be version **0.2.130** (matching Cargo.toml pin). Install once with:
 ```bash
-cargo install wasm-bindgen-cli --version 0.2.114 --locked
+cargo install wasm-bindgen-cli --version 0.2.130 --locked
 ```
 
 Sanity check after build — must be zero:
@@ -105,7 +105,7 @@ The scanner page reads `?endpoint=<id>` from the URL to know where to send barco
 
 ## Key Constraints
 
-- `wasm-bindgen` version is pinned to `=0.2.114` — the CLI tool version must match exactly.
-- `getrandom` is configured via `.cargo/config.toml` rustflag `--cfg getrandom_backend="wasm_js"` (not the crate feature) for the wasm32 target.
+- `wasm-bindgen` version is pinned to `=0.2.130` — the CLI tool version must match exactly.
+- `getrandom` enables its `wasm_js` feature in `Cargo.toml`; `.cargo/config.toml` selects the `wasm_js` backend for the wasm32 target.
 - When modifying `node.rs` for WASM: use quinn-native `recv.read_to_end(max_bytes)` and `send.write_all()` with `.map_err(|e| std::io::Error::other(e))?` — the Iroh stream types have inherent methods that shadow `AsyncReadExt`/`AsyncWriteExt` and return incompatible error types.
 - The `public/wasm/` directory is generated — never edit those files manually. Re-run the build pipeline after any Rust changes.

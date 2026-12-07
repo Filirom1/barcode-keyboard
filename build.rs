@@ -22,6 +22,7 @@ fn embed_windows_resource() {
 }
 
 /// Generate a simple barcode RGBA image (white background, black vertical bars).
+#[cfg(windows)]
 fn barcode_rgba(size: u32) -> (Vec<u8>, u32, u32) {
     let w = size as usize;
     let h = size as usize;

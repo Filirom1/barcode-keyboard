@@ -137,10 +137,10 @@ When enabled, the barcode is copied to the clipboard instead of injected as keys
 
 ### Prerequisites
 
-- Rust stable (`rustup`)
-- wasm-bindgen-cli 0.2.114 (must match the pinned version):
+- Rust 1.95 or newer (the workflow uses the latest stable toolchain)
+- wasm-bindgen-cli 0.2.130 (must match the pinned version):
   ```sh
-  cargo install wasm-bindgen-cli --version 0.2.114 --locked
+  cargo install wasm-bindgen-cli --version 0.2.130 --locked
   ```
 
 ### WASM (web frontend)
@@ -155,14 +155,14 @@ wasm-opt --enable-nontrapping-float-to-int --enable-bulk-memory \
   -Os -o public/wasm/barcode_keyboard_bg.wasm public/wasm/barcode_keyboard_bg.wasm
 ```
 
-> **NixOS only**: the nix-wrapped clang adds `-fzero-call-used-regs=used-gpr` which breaks ring's C compilation for WASM. Use the unwrapped binary:
+> **NixOS only**: the nix-wrapped clang adds `-fzero-call-used-regs=used-gpr`, which `ring` does not support for WASM. Put unwrapped clang first in the shell's `PATH`:
 > ```sh
-> nix-shell -p cargo llvmPackages.lld llvmPackages.llvm binaryen --run "
->   export CC_wasm32_unknown_unknown=/nix/store/.../clang-21.1.7/bin/clang
+> nix-shell -p cargo rustc llvmPackages.clang-unwrapped llvmPackages.llvm llvmPackages.lld binaryen --run '
+>   export CC_wasm32_unknown_unknown=clang
 >   export AR_wasm32_unknown_unknown=llvm-ar
 >   cargo build --target=wasm32-unknown-unknown --release
 >   ...
-> "
+> '
 > ```
 > See `CLAUDE.md` for the exact command.
 

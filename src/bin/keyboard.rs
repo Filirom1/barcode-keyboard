@@ -940,7 +940,7 @@ impl App {
 }
 
 impl eframe::App for App {
-    fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+    fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         let lang = self.lang;
         let pending: Vec<String> = std::mem::take(&mut self.shared.lock().unwrap().pending);
         let mut to_copy: Vec<String> = vec![];
@@ -967,10 +967,10 @@ impl eframe::App for App {
             self.dedup.record(code);
         }
         if !to_copy.is_empty() {
-            ctx.output_mut(|o| o.copied_text = to_copy.join("\n"));
+            ui.ctx().copy_text(to_copy.join("\n"));
         }
 
-        egui::CentralPanel::default().show(ctx, |ui| {
+        egui::Frame::central_panel(ui.style()).show(ui, |ui| {
             ui.heading(lang.title);
             ui.add_space(8.0);
 
@@ -1005,7 +1005,7 @@ impl eframe::App for App {
 
             // QR code
             if let Some(url) = self.scanner_url() {
-                self.rebuild_qr_if_needed(&url, ctx);
+                self.rebuild_qr_if_needed(&url, ui.ctx());
                 ui.vertical_centered(|ui| {
                     if let Some(tex) = &self.qr_texture {
                         ui.image((tex.id(), egui::Vec2::splat(220.0)));
@@ -1035,7 +1035,7 @@ impl eframe::App for App {
                 if ui.small_button(lang.copy_all).clicked() {
                     let all = self.history.iter().rev()
                         .cloned().collect::<Vec<_>>().join("\n");
-                    ui.output_mut(|o| o.copied_text = all);
+                    ui.ctx().copy_text(all);
                 }
                 if ui.small_button(lang.clear).clicked() {
                     self.history.clear();
